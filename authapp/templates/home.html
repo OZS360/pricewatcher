@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}ホーム - PriceWatcher{% endblock %}
+
+{% block content %}
+<div class="content" style="max-width: 800px; background: white; margin: 40px auto; padding: 30px; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.1);">
+  <h2 style="color: #444; margin-bottom: 15px;">ようこそ、{{ user.username }} さん</h2>
+  <p style="color: #555;">このページはログイン後のダッシュボードです。</p>
+  <p style="color: #555;">今後、商品価格の監視・履歴表示などの機能を追加予定です。</p>
+  <a href="{% url 'create_build' %}">パソコンを組み立てる</a>
+  <p><a href="{% url 'pc_build_list' %}">自作PC構成一覧を見る</a></p>  
+  <p><a href="{% url 'logout' %}">ログアウト</a></p>
+</div>
+{% endblock %}

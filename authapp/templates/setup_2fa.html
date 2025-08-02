@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Authenticator 設定</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background-color: #f9f9f9;
+      padding: 30px;
+      text-align: center;
+    }
+    .box {
+      background: white;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .qr-img {
+      margin: 20px auto;
+    }
+    .code {
+      font-size: 1.1em;
+      color: #d9534f;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .info {
+      color: #555;
+      margin-top: 20px;
+    }
+    .back-link {
+      margin-top: 30px;
+      display: inline-block;
+      text-decoration: none;
+      background: #f26c6c;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+    }
+    .back-link:hover {
+      background: #d9534f;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Authenticator アプリ設定</h1>
+    <p>下のQRコードをGoogle Authenticatorなどのアプリでスキャンしてください。</p>
+    <div class="qr-img">
+      <img src="data:image/png;base64,{{ qr_code }}" alt="QRコード">
+    </div>
+    <p class="info">もしくは手動で次のコードを入力してください：</p>
+    <p class="code">{{ secret }}</p>
+    <p class="info">※QRコードのスキャンや手動コード入力が完了したら、ログインページへ戻ってください。</p>
+    <a href="{% url 'login' %}" class="back-link">ログインページに戻る</a>
+  </div>
+</body>
+</html>

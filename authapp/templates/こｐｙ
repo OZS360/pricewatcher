@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Shalom ログイン風</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: #f4f4f4;
+    }
+    .header {
+      background: linear-gradient(to right, #f26c6c, #f09819);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .login-box {
+      background: white;
+      max-width: 400px;
+      margin: 40px auto;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+    .login-box h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: bold;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px;
+      background-color: #f26c6c;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn:hover {
+      background-color: #d9534f;
+    }
+    .links {
+      text-align: center;
+      margin-top: 15px;
+    }
+    .links a {
+      color: #555;
+      font-size: 0.9em;
+      display: block;
+      margin-top: 5px;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+      margin-top: 50px;
+    }
+
+    /* モーダル用 */
+    .modal {
+      display: {% if show_token %}block{% else %}none{% endif %};
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+      background-color: #fff;
+      margin: 15% auto;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .modal-content input {
+      padding: 10px;
+      width: 80%;
+      margin-top: 10px;
+    }
+
+    .modal-content button {
+      margin-top: 15px;
+      padding: 10px 20px;
+    }
+
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">Shalom</div>
+
+  <div class="login-box">
+    <h2>Shalom ログイン</h2>
+    <form method="post">
+      {% csrf_token %}
+
+      {% if error and not show_token %}
+        <p class="error">{{ error }}</p>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="username">ログインID</label>
+        <input type="text" name="username" id="username" required value="{{ username|default:'' }}">
+      </div>
+      <div class="form-group">
+        <label for="password">パスワード</label>
+        <input type="password" name="password" id="password" required>
+      </div>
+
+      <button class="btn" type="submit">ログイン</button>
+    </form>
+
+    <div class="links">
+      <a href="#">▶ ログイン手順はこちら</a>
+      <a href="#">▶ パスワード紛失はこちら</a>
+    </div>
+  </div>
+
+  <div class="footer">
+    © MKSystem Corporation（模倣UI）<br>
+    バージョン: 1.0.0
+  </div>
+
+<!-- 認証コード入力モーダル -->
+<div class="modal" id="tokenModal">
+  <div class="modal-content">
+    <h3>2段階認証</h3>
+    <p class="token-instruction">6桁の認証コードを入力してください</p>
+    {% if error and show_token %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="username" value="{{ username }}">
+      <input type="hidden" name="password" value="{{ password }}">
+      <input type="text" name="token" placeholder="6桁コード" pattern="\d{6}" required>
+      <button class="btn" type="submit">確認</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ホーム - PriceWatcher</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      background-color: #f0f0f0;
+    }
+    .header {
+      background-color: #f26c6c;
+      color: white;
+      padding: 20px;
+      font-size: 24px;
+      text-align: center;
+    }
+    .content {
+      max-width: 800px;
+      background: white;
+      margin: 40px auto;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #444;
+      margin-bottom: 15px;
+    }
+    p {
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    PriceWatcher ホーム
+  </div>
+
+  <div class="content">
+    <h2>ようこそ、{{ user.username }} さん</h2>
+    <p>このページはログイン後のダッシュボードです。</p>
+    <p>今後、商品価格の監視・履歴表示などの機能を追加予定です。</p>
+    <a href="{% url 'create_build' %}">パソコンを組み立てる</a>
+    <p><a href="{% url 'pc_build_list' %}">自作PC構成一覧を見る</a></p>  
+    <p><a href="{% url 'logout' %}">ログアウト</a></p>
+  </div>
+</body>
+</html>
+
+
+
+{% load widget_tweaks %}
+{% load humanize %}
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>自作PC構成作成</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="container my-5">
+    <h1 class="mb-4">自作PC構成を作成</h1>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="mb-3 row">
+        <label for="{{ form.name.id_for_label }}" class="col-sm-2 col-form-label fw-bold">構成名</label>
+        <div class="col-sm-10">
+          {{ form.name|add_class:"form-control" }}
+          {% if form.name.errors %}
+            <div class="text-danger mt-1 small">{{ form.name.errors }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- 以下パーツは同様の構造 -->
+      <!-- CPU -->
+      <div class="mb-3 row">
+        <label for="{{ form.cpu.id_for_label }}" class="col-sm-2 col-form-label fw-bold">CPU</label>
+        <div class="col-sm-8">
+          {{ form.cpu|add_class:"form-select" }} 
+        </div>
+        <div class="col-sm-2 d-flex align-items-center">
+          <small id="cpu_price" class="text-muted">
+            {% if prices.cpu %}
+              価格: ¥{{ prices.cpu|intcomma }}
+            {% else %}
+              価格情報なし
+            {% endif %}
+          </small>
+        </div>
+      </div>
+
+      <!-- 同様にGPU, memory, motherboard, power, pc_case, ssd_m2, cpu_fan -->
+      <!-- 各価格欄にはidをつけてください (例: gpu_price, memory_price, ...) -->
+
+      <!-- GPU -->
+      <div class="mb-3 row">
+        <label for="{{ form.gpu.id_for_label }}" class="col-sm-2 col-form-label fw-bold">GPU</label>
+        <div class="col-sm-8">
+          {{ form.gpu|add_class:"form-select" }}
+        </div>
+        <div class="col-sm-2 d-flex align-items-center">
+          <small id="gpu_price" class="text-muted">
+            {% if prices.gpu %}
+              価格: ¥{{ prices.gpu|intcomma }}
+            {% else %}
+              価格情報なし
+            {% endif %}
+          </small>
+        </div>
+      </div>
+
+      <!-- Memory -->
+      <div class="mb-3 row">
+        <label for="{{ form.memory.id_for_label }}" class="col-sm-2 col-form-label fw-bold">Memory</label>
+        <div class="col-sm-8">
+          {{ form.memory|add_class:"form-select" }}
+        </div>
+        <div class="col-sm-2 d-flex align-items-center">
+          <small id="memory_price" class="text-muted">
+            {% if prices.memory %}
+              価格: ¥{{ prices.memory|intcomma }}
+            {% else %}
+              価格情報なし
+            {% endif %}
+          </small>
+        </div>
+      </div>
+
+      <!-- Motherboard -->
+      <div class="mb-3 row">
+        <label for="{{ form.motherboard.id_for_label }}" class="col-sm-2 col-form-label fw-bold">Motherboard</label>
+        <div class="col-sm-8">
+          {{ form.motherboard|add_class:"form-select" }}
+        </div>
+        <div class="col-sm-2 d-flex align-items-center">
+          <small id="motherboard_price" class="text-muted">
+            {% if prices.motherboard %}
+              価格: ¥{{ prices.motherboard|intcomma }}
+            {% else %}
+              価格情報なし
+            {% endif %}
+          </small>
+        </div>
+      </div>
+
+      <!-- Power Supply -->
+      <div class="mb-3 row">
+        <label for="{{ form.power.id_for_label }}" class="col-sm-2 col-form-label fw-bold">Power Supply</label>
+        <div class="col-sm-8">
+          {{ form.power|add_class:"form-select" }}
+        </div>
+        <div class="col-sm-2 d-flex align-items-center">
+          <small id="power_price" class="text-muted">
+            {% if prices.power %}
+              価格: ¥{{ prices.power|intcomma }}
+            {% else %}
+              価格情報なし
+            {% endif %}
+          </small>
+        </div>
+      </div>
+
+      <!-- PC Case -->
+      <div class="mb-3 row">
+        <label for="{{ form.pc_case.id_for_label }}" class="col-sm-2 col-form-label fw-bold">PC Case</label>
+        <div class="col-sm-8">
+          {{ form.pc_case|add_class:"form-select" }}
+        </div>
+        <div class="col-sm-2 d-flex align-items-center">
+          <small id="pc_case_price" class="text-muted">
+            {% if prices.pc_case %}
+              価格: ¥{{ prices.pc_case|intcomma }}
+            {% else %}
+              価格情報なし
+            {% endif %}
+          </small>
+        </div>
+      </div>
+
+      <!-- SSD / M.2 -->
+      <div class="mb-3 row">
+        <label for="{{ form.ssd_m2.id_for_label }}" class="col-sm-2 col-form-label fw-bold">SSD / M.2</label>
+        <div class="col-sm-8">
+          {{ form.ssd_m2|add_class:"form-select" }}
+        </div>
+        <div class="col-sm-2 d-flex align-items-center">
+          <small id="ssd_m2_price" class="text-muted">
+            {% if prices.ssd_m2 %}
+              価格: ¥{{ prices.ssd_m2|intcomma }}
+            {% else %}
+              価格情報なし
+            {% endif %}
+          </small>
+        </div>
+      </div>
+
+      <!-- CPU Fan -->
+      <div class="mb-3 row">
+        <label for="{{ form.cpu_fan.id_for_label }}" class="col-sm-2 col-form-label fw-bold">CPU Fan</label>
+        <div class="col-sm-8">
+          {{ form.cpu_fan|add_class:"form-select" }}
+        </div>
+        <div class="col-sm-2 d-flex align-items-center">
+          <small id="cpu_fan_price" class="text-muted">
+            {% if prices.cpu_fan %}
+              価格: ¥{{ prices.cpu_fan|intcomma }}
+            {% else %}
+              価格情報なし
+            {% endif %}
+          </small>
+        </div>
+      </div>
+
+      <!-- 合計金額表示 -->
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label fw-bold">合計金額</label>
+        <div class="col-sm-10 d-flex align-items-center">
+          <small id="total_price" class="text-muted">
+            {% if total_price and total_price > 0 %}
+              価格: ¥{{ total_price|intcomma }}
+            {% else %}
+              価格情報なし
+            {% endif %}
+          </small>
+        </div>
+      </div>
+
+      <!-- 送信ボタン -->
+      <div class="mb-3 row">
+        <div class="offset-sm-2 col-sm-10">
+          <button type="submit" class="btn btn-primary">この構成で作成！</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- 価格即時更新用JavaScript -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const fields = ['cpu', 'gpu', 'memory', 'motherboard', 'power', 'pc_case', 'ssd_m2', 'cpu_fan'];
+      const prices = {};
+
+      function updateTotal() {
+        let total = 0;
+        for (const p of Object.values(prices)) {
+          total += p || 0;
+        }
+        const totalElem = document.getElementById('total_price');
+        if (total > 0) {
+          totalElem.textContent = '価格: ¥' + total.toLocaleString();
+        } else {
+          totalElem.textContent = '価格情報なし';
+        }
+      }
+
+      function fetchPrice(field, componentId) {
+        if (!componentId) {
+          prices[field] = 0;
+          updateTotal();
+          document.getElementById(field + '_price').textContent = '価格情報なし';
+          return;
+        }
+        fetch(`/api/get-price/?component_id=${componentId}`)
+          .then(response => response.json())
+          .then(data => {
+            prices[field] = data.price || 0;
+            document.getElementById(field + '_price').textContent = prices[field] > 0 ? '価格: ¥' + prices[field].toLocaleString() : '価格情報なし';
+            updateTotal();
+          })
+          .catch(() => {
+            prices[field] = 0;
+            document.getElementById(field + '_price').textContent = '価格情報なし';
+            updateTotal();
+          });
+      }
+
+      // 初期表示と変更時に価格を取得
+      fields.forEach(field => {
+        const select = document.getElementById('id_' + field);
+        if (select) {
+          // 初期表示時の価格取得
+          fetchPrice(field, select.value);
+
+          // 変更時の価格取得
+          select.addEventListener('change', () => {
+            fetchPrice(field, select.value);
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+
+{% extends "base.html" %}
+
+{% load widget_tweaks %}
+{% load humanize %}
+
+
+
+{% block title %}自作PC構成作成{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <h1 class="mb-4">自作PC構成を作成</h1>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="mb-3 row">
+      <label for="{{ form.name.id_for_label }}" class="col-sm-2 col-form-label fw-bold">構成名</label>
+      <div class="col-sm-10">
+        {{ form.name|add_class:"form-control" }}
+        {% if form.name.errors %}
+          <div class="text-danger mt-1 small">{{ form.name.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 以下パーツは同様の構造 -->
+    <div class="mb-3 row">
+      <label for="{{ form.cpu.id_for_label }}" class="col-sm-2 col-form-label fw-bold">CPU</label>
+      <div class="col-sm-8">
+        {{ form.cpu|add_class:"form-select" }}
+      </div>
+      <div class="col-sm-2 d-flex align-items-center">
+        <small id="cpu_price" class="text-muted">
+          {% if prices.cpu %}
+            価格: ¥{{ prices.cpu|intcomma }}
+          {% else %}
+            価格情報なし
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <div class="mb-3 row">
+      <label for="{{ form.gpu.id_for_label }}" class="col-sm-2 col-form-label fw-bold">GPU</label>
+      <div class="col-sm-8">
+        {{ form.gpu|add_class:"form-select" }}
+      </div>
+      <div class="col-sm-2 d-flex align-items-center">
+        <small id="gpu_price" class="text-muted">
+          {% if prices.gpu %}
+            価格: ¥{{ prices.gpu|intcomma }}
+          {% else %}
+            価格情報なし
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <div class="mb-3 row">
+      <label for="{{ form.memory.id_for_label }}" class="col-sm-2 col-form-label fw-bold">Memory</label>
+      <div class="col-sm-8">
+        {{ form.memory|add_class:"form-select" }}
+      </div>
+      <div class="col-sm-2 d-flex align-items-center">
+        <small id="memory_price" class="text-muted">
+          {% if prices.memory %}
+            価格: ¥{{ prices.memory|intcomma }}
+          {% else %}
+            価格情報なし
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <div class="mb-3 row">
+      <label for="{{ form.motherboard.id_for_label }}" class="col-sm-2 col-form-label fw-bold">Motherboard</label>
+      <div class="col-sm-8">
+        {{ form.motherboard|add_class:"form-select" }}
+      </div>
+      <div class="col-sm-2 d-flex align-items-center">
+        <small id="motherboard_price" class="text-muted">
+          {% if prices.motherboard %}
+            価格: ¥{{ prices.motherboard|intcomma }}
+          {% else %}
+            価格情報なし
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <div class="mb-3 row">
+      <label for="{{ form.power.id_for_label }}" class="col-sm-2 col-form-label fw-bold">Power Supply</label>
+      <div class="col-sm-8">
+        {{ form.power|add_class:"form-select" }}
+      </div>
+      <div class="col-sm-2 d-flex align-items-center">
+        <small id="power_price" class="text-muted">
+          {% if prices.power %}
+            価格: ¥{{ prices.power|intcomma }}
+          {% else %}
+            価格情報なし
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <div class="mb-3 row">
+      <label for="{{ form.pc_case.id_for_label }}" class="col-sm-2 col-form-label fw-bold">PC Case</label>
+      <div class="col-sm-8">
+        {{ form.pc_case|add_class:"form-select" }}
+      </div>
+      <div class="col-sm-2 d-flex align-items-center">
+        <small id="pc_case_price" class="text-muted">
+          {% if prices.pc_case %}
+            価格: ¥{{ prices.pc_case|intcomma }}
+          {% else %}
+            価格情報なし
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <div class="mb-3 row">
+      <label for="{{ form.ssd_m2.id_for_label }}" class="col-sm-2 col-form-label fw-bold">SSD / M.2</label>
+      <div class="col-sm-8">
+        {{ form.ssd_m2|add_class:"form-select" }}
+      </div>
+      <div class="col-sm-2 d-flex align-items-center">
+        <small id="ssd_m2_price" class="text-muted">
+          {% if prices.ssd_m2 %}
+            価格: ¥{{ prices.ssd_m2|intcomma }}
+          {% else %}
+            価格情報なし
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <div class="mb-3 row">
+      <label for="{{ form.cpu_fan.id_for_label }}" class="col-sm-2 col-form-label fw-bold">CPU Fan</label>
+      <div class="col-sm-8">
+        {{ form.cpu_fan|add_class:"form-select" }}
+      </div>
+      <div class="col-sm-2 d-flex align-items-center">
+        <small id="cpu_fan_price" class="text-muted">
+          {% if prices.cpu_fan %}
+            価格: ¥{{ prices.cpu_fan|intcomma }}
+          {% else %}
+            価格情報なし
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <div class="mb-3 row">
+      <label class="col-sm-2 col-form-label fw-bold">合計金額</label>
+      <div class="col-sm-10 d-flex align-items-center">
+        <small id="total_price" class="text-muted">
+          {% if total_price and total_price > 0 %}
+            価格: ¥{{ total_price|intcomma }}
+          {% else %}
+            価格情報なし
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <div class="mb-3 row">
+      <div class="offset-sm-2 col-sm-10">
+        <button type="submit" class="btn btn-primary">この構成で作成！</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const fields = ['cpu', 'gpu', 'memory', 'motherboard', 'power', 'pc_case', 'ssd_m2', 'cpu_fan'];
+    const prices = {};
+
+    function updateTotal() {
+      let total = 0;
+      for (const p of Object.values(prices)) {
+        total += p || 0;
+      }
+      const totalElem = document.getElementById('total_price');
+      if (total > 0) {
+        totalElem.textContent = '価格: ¥' + total.toLocaleString();
+      } else {
+        totalElem.textContent = '価格情報なし';
+      }
+    }
+
+    function fetchPrice(field, componentId) {
+      if (!componentId) {
+        prices[field] = 0;
+        updateTotal();
+        document.getElementById(field + '_price').textContent = '価格情報なし';
+        return;
+      }
+      fetch(`/api/get-price/?component_id=${componentId}`)
+        .then(response => response.json())
+        .then(data => {
+          prices[field] = data.price || 0;
+          document.getElementById(field + '_price').textContent = prices[field] > 0 ? '価格: ¥' + prices[field].toLocaleString() : '価格情報なし';
+          updateTotal();
+        })
+        .catch(() => {
+          prices[field] = 0;
+          document.getElementById(field + '_price').textContent = '価格情報なし';
+          updateTotal();
+        });
+    }
+
+    fields.forEach(field => {
+      const select = document.getElementById('id_' + field);
+      if (select) {
+        fetchPrice(field, select.value);
+        select.addEventListener('change', () => {
+          fetchPrice(field, select.value);
+        });
+      }
+    });
+  });
+</script>
+{% endblock %}
